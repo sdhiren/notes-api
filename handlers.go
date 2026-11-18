@@ -50,15 +50,13 @@ func (s *Server) getNote(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, note)
 }
 
+// deleteNote removes a note. Deleting is idempotent, so it always returns 204.
 func (s *Server) deleteNote(w http.ResponseWriter, r *http.Request) {
 	id, ok := parseID(w, r)
 	if !ok {
 		return
 	}
-	if !s.store.Delete(id) {
-		http.Error(w, "note not found", http.StatusNotFound)
-		return
-	}
+	s.store.Delete(id)
 	w.WriteHeader(http.StatusNoContent)
 }
 
